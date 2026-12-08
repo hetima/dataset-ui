@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from nicegui import binding
 from common.irodori_preset import IrodoriPreset
+from common.irodori5_preset import Irodori5Preset
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 定数
@@ -85,6 +86,8 @@ class VoiceSubSetting:
     irodori_tts_model: str = ""
     irodori_tts_output_prefix: str = "%Y-%m-%d_irodori"
     irodori_presets: list[dict] = dataclasses.field(default_factory=list)
+    irodori5_tts_output_prefix: str = "%Y-%m-%d_irodori5"
+    irodori5_presets: list[dict] = dataclasses.field(default_factory=list)
     
     def set_irodori_tts_model(self, name: str | None):
         if name and name != self.irodori_tts_model:
@@ -136,6 +139,16 @@ class VoiceSubSetting:
 
     def delete_irodori_preset(self, name: str) -> None:
         self.irodori_presets = [p for p in self.irodori_presets if p.get("name") != name]
+        self.save()
+
+    def add_irodori5_preset(self, preset: Irodori5Preset) -> None:
+        """同名のプリセットは上書きして保存。"""
+        self.irodori5_presets = [p for p in self.irodori5_presets if p.get("name") != preset.name]
+        self.irodori5_presets.append(preset.to_dict())
+        self.save()
+
+    def delete_irodori5_preset(self, name: str) -> None:
+        self.irodori5_presets = [p for p in self.irodori5_presets if p.get("name") != name]
         self.save()
 
 @dataclasses.dataclass

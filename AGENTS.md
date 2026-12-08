@@ -41,6 +41,9 @@ voice/                    # Voice モジュール（音声データセット編�
 │   qwen3_asr_transcriptor.py
 │   segment_silence.py    # 無音検出分割
 │   segment_equally.py    # 等間隔分割
+│   irodori_infer_tab.py  # Irodori-TTS v3 推論UI
+│   irodori5_infer_tab.py # Irodori-TTS v5 推論UI
+│   irodori_train_tab.py  # Irodori-TTS トレーニングUI（v3/v5共用）
 common/                   # 共通モジュール
 │   worker.py             # マルチプロセスバックグラウンドタスク実行
 │   setting.py            # config.json の読み書き
@@ -48,11 +51,30 @@ common/                   # 共通モジュール
 │   folder_picker.py, file_picker.py, message_dialog.py
 │   download_repo.py
 │   xterm_dialog.py
+│   irodori_preset.py     # v3 推論プリセット
+│   irodori5_preset.py    # v5 推論プリセット
 lib/qwen_asr/             # Qwen3-ASR 実装（同梱、--no-deps でインストール）
 lib/roformer/             # MelBandRoFormer 音源分離モデル（同梱）
+lib/irodori_tts/          # Irodori-TTS v3 本体（同梱、import名は irodori_tts）
+lib/irodori_tts_server/   # Irodori-TTS v3 サーバー（同梱、import名は irodori_tts_server）
+lib/irodori5/             # Irodori-TTS v5（同梱。v3と同名パッケージなので sys.path には lib/irodori5 だけを通す）
+│   irodori_tts/          #   本体（本家からそのまま）
+│   irodori_tts_server/   #   サーバー（本家からそのまま + lora_scale）
+│   configs/              #   本家の v5 用学習設定 yaml
+│   train.py              #   本家の学習エントリーポイント
 cli/                      # スタンドアロン CLI ツール（HF モデルダウンロード等）
 var/                      # 試験的スクリプト — メインアプリの一部ではない
 ```
+
+### Irodori-TTS v3 / v5 の共存
+
+`irodori_tts` という import 名が `lib/irodori_tts`（v3）と `lib/irodori5/irodori_tts`（v5）の2か所にある。両方を sys.path に入れると先に見つかった方が読まれるため、起動スクリプトはそれぞれのルートだけを通す:
+
+- v3: `cli/irodori_server.py` は `lib/` を sys.path に追加（`lib.irodori_tts` または `irodori_tts` として解決）
+- v5: `cli/irodori5_server.py` と `voice/irodori5_infer.py` は `lib/irodori5` だけを sys.path に追加
+- v3 と v5 を同じプロセスで import しない
+
+モデルの配置先: `models_dir/irodori-tts`（v3）、`models_dir/irodori5`（v5）。推論サーバーのポートは v3=7867、v5=7870。
 
 ## 主要な設計パターン
 
