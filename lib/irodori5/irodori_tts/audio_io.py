@@ -12,8 +12,9 @@ def load_audio(path: str | Path) -> tuple[torch.Tensor, int]:
     """Read an audio file as ``(waveform (channels, samples) float32, sample rate in Hz)``."""
     try:
         return torchaudio.load(str(path))
-    except RuntimeError:
+    except (RuntimeError, ImportError):
         # torchaudio has no usable backend for this file; soundfile reads common formats.
+        # ImportError: torchcodec 未導入環境では torchaudio.load が ImportError を出す。
         import soundfile as sf
 
         data, sample_rate = sf.read(str(path), dtype="float32")
@@ -30,7 +31,8 @@ def save_wav(path: str | Path, audio: torch.Tensor, sample_rate: int) -> Path:
     audio_cpu = audio.detach().to(device="cpu", dtype=torch.float32)
     try:
         torchaudio.save(str(out_path), audio_cpu, sample_rate)
-    except RuntimeError:
+    except (RuntimeError, ImportError):
+        # ImportError: torchcodec 未導入環境では torchaudio.save が ImportError を出す。
         import soundfile as sf
 
         audio_np = audio_cpu.squeeze(0).numpy() if audio_cpu.shape[0] == 1 else audio_cpu.T.numpy()
