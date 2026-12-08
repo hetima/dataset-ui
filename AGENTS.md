@@ -1,6 +1,7 @@
 # dataset-ui
 
 音声データセット・メタデータ一括編集 Web UI。
+venvは G:\venv\dataset-ui\.venv を使っています
 
 ## 技術スタック
 

@@ -28,12 +28,18 @@ pyaaf2
 # Irodori-TTS
 dacvae @ git+https://github.com/facebookresearch/dacvae
 peft
+torchdata>=0.11.0
+
 # Irodori-TTS Server
-pydantic-settings
-# python-dotenv #niceguiが依存しているので明示不要
-# python-multipart #niceguiが依存しているので明示不要
-# fastapi #niceguiが依存しているので明示不要
-# uvicorn #niceguiが依存しているので明示不要
+pydantic-settings>=2.6.0
+# python-dotenv #niceguiも依存している
+python-dotenv>=1.0.1
+# python-multipart #niceguiも依存している
+python-multipart>=0.0.9
+# fastapi #niceguiも依存している
+fastapi>=0.115.0
+# uvicorn #niceguiも依存している
+uvicorn[standard]>=0.32.0
 
 #LFM
 liquid-audio
