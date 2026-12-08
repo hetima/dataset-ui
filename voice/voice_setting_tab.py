@@ -93,6 +93,13 @@ def tab_setting(ctx: VoiceCtx):
         ui.label("手動でダウンロードする場合は「モデルフォルダ/irodori-tts/Irodori-TTS-500M-v3」などと配置してください。").classes("infotxt")
         irodori_tts_list = ui.list().props('bordered separator')
 
+        HF_IRODORI5_MODELS = [
+            "Aratako/Irodori-TTS-v5-Small",
+        ]
+        ui.html("<h4>Irodori-TTS v5</h4>")
+        ui.label("手動でダウンロードする場合は「モデルフォルダ/irodori5/Irodori-TTS-v5-Small」と配置してください。tokenizer フォルダも一緒に配置します。").classes("infotxt")
+        irodori5_list = ui.list().props('bordered separator')
+
         HF_LFM_MODELS = [
             "LiquidAI/LFM2.5-Audio-1.5B-JP",
         ]
@@ -133,6 +140,7 @@ def tab_setting(ctx: VoiceCtx):
 
     def reload_all_model_lists():
         reload_model_list(irodori_tts_list, HF_IRODORI_MODELS, "irodori-tts")
+        reload_model_list(irodori5_list, HF_IRODORI5_MODELS, "irodori5")
         reload_model_list(lfm_list, HF_LFM_MODELS, "lfm")
 
     reload_all_model_lists()
