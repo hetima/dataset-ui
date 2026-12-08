@@ -72,6 +72,8 @@ class SamplingRequest:
     # Runtime LoRA adapter directory; None (or a name such as "none", see
     # BASE_MODEL_ADAPTER_NAMES) runs the base model.
     lora_adapter: str | None = None
+    # LoRA 適用率（独自拡張）。推論中だけ PEFT の scaling をこの倍率に変更する。1.0 で等倍。
+    lora_scale: float = 1.0
 
     # --- length of the generated audio
     # None lets the Duration Predictor decide; duration_scale then stretches its result.
@@ -243,6 +245,7 @@ def batch_compatibility_key(
     )
     return (
         req.lora_adapter_dir,
+        req.lora_scale,
         req.num_steps,
         req.cfg_guidance_mode,
         req.cfg_scale_text,

@@ -106,6 +106,7 @@ class IrodoriOptions(BaseModel):
     max_voice_len: int | None = None
     max_style_len: int | None = None
     lora_adapter: str | None = None
+    lora_scale: float | None = None
     chunking_enabled: bool | None = None
     chunk_min_chars: int | None = None
     first_sentence_chunk_min_chars: int | None = None
@@ -1235,6 +1236,10 @@ def _build_sampling_request(payload: SpeechRequest, voice: VoiceSpec) -> Samplin
             _coalesce(opts.lora_adapter, _extra(payload, "lora_adapter"), None),
             "lora_adapter",
         ),
+        lora_scale=_as_float(
+            _coalesce(opts.lora_scale, _extra(payload, "lora_scale"), 1.0),
+            "lora_scale",
+        ),
     )
 
 
@@ -1264,6 +1269,8 @@ def _validate_sampling_request(request: SamplingRequest) -> None:
             status_code=400,
             detail="ref_embed cannot be combined with waveform or latent references.",
         )
+    if request.lora_scale < 0:
+        raise HTTPException(status_code=400, detail="lora_scale must not be negative.")
 
 
 def _extra(payload: SpeechRequest, key: str) -> Any:

@@ -23,7 +23,7 @@ import math
 import secrets
 import threading
 from collections.abc import Callable, Sequence
-from contextlib import AbstractContextManager, nullcontext
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -294,12 +294,32 @@ class InferenceRuntime:
             if resolved_path is None:
                 return self._without_lora_adapter(messages=messages, log_fn=log_fn)
             self._activate_lora_adapter(resolved_path, messages=messages, log_fn=log_fn)
+            scale = float(getattr(req, "lora_scale", 1.0))
+            if scale != 1.0:
+                adapter_name = self._lora_adapter_names[resolved_path]
+                return self._scale_lora_adapter(adapter_name, scale)
             return nullcontext()
         finally:
             if start is not None:
                 seconds = elapsed_seconds(start, self.model_device)
                 stage_timings.append(("prepare_lora", seconds))
                 log_fn(f"[runtime] prepare_lora: {seconds * 1000.0:.1f} ms")
+
+    @contextmanager
+    def _scale_lora_adapter(self, adapter_name: str, scale: float):
+        """指定LoRAの倍率を推論中だけ変更し、終了時に元へ戻す（独自拡張: lora_scale）。"""
+        original_scaling: list[tuple[dict[str, float], float]] = []
+        for module in self.model.modules():
+            scaling = getattr(module, "scaling", None)
+            if isinstance(scaling, dict) and adapter_name in scaling:
+                original = float(scaling[adapter_name])
+                original_scaling.append((scaling, original))
+                scaling[adapter_name] = original * float(scale)
+        try:
+            yield
+        finally:
+            for scaling, original in original_scaling:
+                scaling[adapter_name] = original
 
     def _without_lora_adapter(
         self, *, messages: list[str], log_fn: LogFn
