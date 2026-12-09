@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-09
+- Irodori-TTS v5対応
+
 ## 2026-07-15
 - Roformer 最大3個のモデルを順列処理
 
