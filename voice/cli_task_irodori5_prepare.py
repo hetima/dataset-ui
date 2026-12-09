@@ -106,7 +106,8 @@ class _PreparedItem:
     idx: int
     status: str  # "ok", "skip", "error"
     text: str | None = None
-    caption: str | None = None
+    voice_caption: str | None = None
+    style_caption: str | None = None
     wav: torch.Tensor | None = None
     sample_rate: int | None = None
     speaker_id: str | None = None
@@ -121,7 +122,17 @@ def _prepare_voice_file(idx: int, voice_file: VoiceFile, args: SimpleNamespace) 
         text = normalize_text(text, preserve_tags=True)
         text = text.strip()
 
+        # caption の用途: style なら style_caption、voice なら voice_caption、none なら破棄
+        # デフォルト値は入力されていたら全ファイルに適用する。ファイル個別の caption があるときは
+        # 「デフォルト値 + 半角スペース + caption」として書き出す
         caption = _coerce_text(voice_file.caption).strip() or None
+        voice_caption = _coerce_text(args.voice_caption_default).strip() or None
+        style_caption = _coerce_text(args.style_caption_default).strip() or None
+        if caption is not None:
+            if args.caption_mode == "voice":
+                voice_caption = f"{voice_caption} {caption}" if voice_caption else caption
+            elif args.caption_mode == "style":
+                style_caption = f"{style_caption} {caption}" if style_caption else caption
         if not text:
             return _PreparedItem(idx=idx, status="skip", skip_reason="empty_text")
 
@@ -149,7 +160,8 @@ def _prepare_voice_file(idx: int, voice_file: VoiceFile, args: SimpleNamespace) 
             idx=idx,
             status="ok",
             text=text,
-            caption=caption,
+            voice_caption=voice_caption,
+            style_caption=style_caption,
             wav=wav,
             sample_rate=sr,
             speaker_id=speaker_id,
@@ -289,7 +301,6 @@ def _run_worker(args: SimpleNamespace) -> None:
         wav = item.wav
         sr = item.sample_rate
         text = item.text
-        caption = item.caption
         speaker_id = item.speaker_id
         if wav is None or sr is None or text is None:
             _inc_skip("prepare_error")
@@ -318,11 +329,11 @@ def _run_worker(args: SimpleNamespace) -> None:
             "latent_path": latent_rel,
             "num_frames": int(latent.shape[0]),
         }
-        # caption の用途: style なら style_captions、voice なら voice_captions、none なら書き出さない
-        if caption is not None and args.caption_mode == "style":
-            payload["style_captions"] = [caption]
-        elif caption is not None and args.caption_mode == "voice":
-            payload["voice_captions"] = [caption]
+        # caption は _prepare_voice_file で用途ごとに振り分け済み（voice_caption / style_caption）
+        if item.voice_caption is not None:
+            payload["voice_captions"] = [item.voice_caption]
+        if item.style_caption is not None:
+            payload["style_captions"] = [item.style_caption]
         if speaker_id is not None:
             payload["speaker_id"] = speaker_id
         out_f.write(json.dumps(payload, ensure_ascii=False) + "\n")
@@ -373,6 +384,8 @@ def main() -> None:
         good_only=data.get("good_only", False),
         exclude_bad=data.get("exclude_bad", False),
         caption_mode=data.get("caption_mode", "style"),
+        voice_caption_default=data.get("voice_caption_default", ""),
+        style_caption_default=data.get("style_caption_default", ""),
     )
     if args.caption_mode not in CAPTION_MODES:
         print(f"エラー: caption_mode は {sorted(CAPTION_MODES)} のいずれかを指定してください: {args.caption_mode}", flush=True)
@@ -381,6 +394,10 @@ def main() -> None:
         print("caption を manifest に書き出しません", flush=True)
     else:
         print(f"caption を {args.caption_mode}_captions として書き出します", flush=True)
+    if args.voice_caption_default:
+        print(f"voice_caption デフォルトを全ファイルに適用します: {args.voice_caption_default}", flush=True)
+    if args.style_caption_default:
+        print(f"style_caption デフォルトを全ファイルに適用します: {args.style_caption_default}", flush=True)
     if args.good_only:
         print("good=True のファイルのみを対象とします", flush=True)
     if args.exclude_bad:

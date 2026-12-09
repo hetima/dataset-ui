@@ -364,6 +364,24 @@ def tab_iridori_train(ctx: VoiceCtx):
             ).props("outlined dense options-dense style='width: 220px;'").tooltip(
                 "データセットのcaptionをv5のどの条件として書き出すか。話法や感情の記述ならstyle_caption、話者の性質の記述ならvoice_caption"
             )
+        ui.label("voice_caption / style_caption のデフォルト値を入力すると、すべての音声ファイルに適用されます。captionの用途と組み合わせる場合は「デフォルト値 + 半角スペース + caption」として書き出されます。").classes("infotxt")
+        with ui.row().classes("items-center gap-2"):
+            v5_voice_caption_input = (
+                ui.input(
+                    label="voice_caption デフォルト",
+                    placeholder="話者（例: 落ち着いた女性の声）",
+                )
+                .props("outlined dense style='width: 300px;'")
+                .tooltip("すべての音声ファイルの voice_caption（話者）として書き出します。captionの用途が voice のときは「デフォルト値 + 半角スペース + caption」になります")
+            )
+            v5_style_caption_input = (
+                ui.input(
+                    label="style_caption デフォルト",
+                    placeholder="話し方（例: 明るく早口で話す）",
+                )
+                .props("outlined dense style='width: 300px;'")
+                .tooltip("すべての音声ファイルの style_caption（話し方）として書き出します。captionの用途が style のときは「デフォルト値 + 半角スペース + caption」になります")
+            )
         with ui.row().classes("items-center gap-2"):
             v5_path_input = (
                 ui.textarea(
@@ -382,7 +400,7 @@ def tab_iridori_train(ctx: VoiceCtx):
             v5_max_seconds = ui.input(
                 label="最大音長", placeholder="秒数", value="0"
             ).props("outlined dense style='width: 80px;'")
-            v5_create_dataset_btn = ui.button("トレーニングデータ生成", on_click=lambda: v5_create_dataset(v5_path_input.value, v5_project_name.value, v5_max_seconds.value, v5_good_only_check.value, v5_exclude_bad_check.value, v5_caption_mode.value)) # type: ignore
+            v5_create_dataset_btn = ui.button("トレーニングデータ生成", on_click=lambda: v5_create_dataset(v5_path_input.value, v5_project_name.value, v5_max_seconds.value, v5_good_only_check.value, v5_exclude_bad_check.value, v5_caption_mode.value, v5_voice_caption_input.value, v5_style_caption_input.value)) # type: ignore
 
         v5_xterm = XtermView(title="ターミナル", rows=10, cols=120).classes("w-full")
         v5_validate_dataset_btn.bind_enabled(v5_xterm, "is_idle")
@@ -401,7 +419,7 @@ def tab_iridori_train(ctx: VoiceCtx):
             input_json={"paths": [str(path) for path in paths], "good_only": good_only, "exclude_bad": exclude_bad},
         )
 
-    def v5_create_dataset(src_path: str, project_name: str, max_seconds_str: str, good_only: bool = False, exclude_bad: bool = False, caption_mode: str = "style"):
+    def v5_create_dataset(src_path: str, project_name: str, max_seconds_str: str, good_only: bool = False, exclude_bad: bool = False, caption_mode: str = "style", voice_caption_default: str = "", style_caption_default: str = ""):
         if not src_path:
             ui.notify("フォルダのパスを入力してください", type="warning")
             return
@@ -427,6 +445,8 @@ def tab_iridori_train(ctx: VoiceCtx):
             "good_only": good_only,
             "exclude_bad": exclude_bad,
             "caption_mode": caption_mode,
+            "voice_caption_default": voice_caption_default.strip(),
+            "style_caption_default": style_caption_default.strip(),
         }
         v5_xterm.run(
             args=[sys.executable, cli],
