@@ -33,7 +33,9 @@ def attach_emoji_picker(textarea_el: ui.textarea, emoji_json_path: Path) -> None
     _ensure_assets()
 
     emoji_data = json.loads(emoji_json_path.read_text(encoding="utf-8"))
-    ta_id = f"c{textarea_el.id}"
+    # NiceGUI 4.0.0 で DOM の id が "c<id>" から "ng-<id>" に変わったため
+    # html_id プロパティ経由で取得する（3系では "c<id>" を返す）
+    ta_id = textarea_el.html_id
 
     script = f"""
     (() => {{
