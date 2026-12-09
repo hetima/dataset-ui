@@ -66,8 +66,8 @@ train:
   # Set these for your hardware.
   batch_size: 4
   gradient_accumulation_steps: 4
-  num_workers: 16
-  dataloader_persistent_workers: false
+  num_workers: 8
+  dataloader_persistent_workers: true
   dataloader_prefetch_factor: 4
   dataloader_cuda_prefetch: true
   # Batch clips of similar length together.
