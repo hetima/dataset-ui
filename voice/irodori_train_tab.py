@@ -14,7 +14,7 @@ IRODORI5_LORA_SUB_DIR = "irodori5_lora"
 IRODORI5_SPIN_SUB_DIR = "irodori5_spin"
 
 def tab_iridori_train(ctx: VoiceCtx):
-
+    ui.markdown("### Irodori-TTS v3")
     ui.markdown(
         f"**トレーニングデータ保存パス** → `{cnfg.train_dir.as_posix()}/irodori-tts/プロジェクト名`<br>"
         # f"**トレーニング結果保存パス** → `{cnfg.models_dir.as_posix()}/irodori-tts/プロジェクト名`"
@@ -23,7 +23,7 @@ def tab_iridori_train(ctx: VoiceCtx):
     # ═══════════════════════════════════════════════════════════════════════════════
     # トレーニングデータ作成
     # ═══════════════════════════════════════════════════════════════════════════════
-    with ui.expansion("トレーニングデータ作成", value=True).classes(
+    with ui.expansion("v3 トレーニングデータ作成", value=True).classes(
         "rounded-borders brdr overflow-hidden w-full"
     ).props('header-class="bg-grey-2 text-black"'):
         ui.label("データセットの検証とトレーニングデータ作成を行います。複数のフォルダをまとめてひとつのトレーニングデータを作成できます")
@@ -142,7 +142,7 @@ def tab_iridori_train(ctx: VoiceCtx):
         ui.run_javascript(f"navigator.clipboard.writeText({cmd!r})")
         ui.notify("コマンドをコピーしました")
 
-    with ui.expansion("トレーニング実行", value=True).classes(
+    with ui.expansion("v3 トレーニング実行", value=True).classes(
         "rounded-borders brdr overflow-hidden w-full"
     ).props('header-class="bg-grey-2 text-black"'):
         ui.label(
